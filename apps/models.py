@@ -1,29 +1,8 @@
-# from django.contrib.auth.models import AbstractUser
-# from django.db.models import CharField, BooleanField, EmailField, DateTimeField
-# from parler.models import TranslatableModel
-# from django.utils import timezone
-#
-#
-# class User(AbstractUser):
-#     first_name = CharField(max_length=255)
-#     last_name = CharField(max_length=255)
-#     email = EmailField(max_length=255, unique=True)
-#     password = CharField(max_length=255)
-#     is_active = BooleanField(default=True)
-#     is_staff = BooleanField(default=False)
-#     date_joined =DateTimeField(default=timezone.now)
-#
-#     user_name= None
-#     USERNAME_FIELD = 'email'
-#     REQUIRED_FIELDS = ['username']
-
-
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import AbstractUser, UserManager
-from django.db import models
-from django.db.models import CharField, EmailField, DateTimeField
+from django.db.models import CharField, EmailField, DateTimeField, BooleanField, Model, TextField, IntegerField, \
+    ForeignKey, CASCADE
 from django.utils import timezone
-
 
 class CostumManagerUser(UserManager):
 
@@ -59,10 +38,27 @@ class User(AbstractUser):
     username  = None
     first_name = CharField(max_length=255)
     last_name = CharField(max_length=255)
+    password = CharField(max_length=255)
+    is_active = BooleanField(default=True)
+    create_at = DateTimeField(default=timezone.now)
     email = EmailField(unique=True)
     date_joined =DateTimeField(default=timezone.now)
     USERNAME_FIELD  = 'email'
     REQUIRED_FIELDS = []
     objects = CostumManagerUser()
-    def __str__(self):
-        return self.email
+
+
+class Post(Model):
+    title = CharField(max_length=255)
+    content = CharField(max_length=255)
+    is_published = BooleanField(default=False)
+    viwe = IntegerField()
+    author_id = ForeignKey(User , on_delete=CASCADE , related_name='author')
+    create_at = DateTimeField(auto_now_add=True)
+    update_at = DateTimeField(auto_now=True)
+
+class Comment(Model):
+    content = CharField(max_length=255)
+    author_id = ForeignKey(User , on_delete=CASCADE, related_name='author')
+    post_id = ForeignKey(Post , on_delete=CASCADE, related_name='post')
+    create_at = DateTimeField(auto_now_add=True)
