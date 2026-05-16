@@ -1,0 +1,33 @@
+{#{% load i18n %}#}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{#    <h1>{% trans "Hello" %}</h1>#}
+{#</body>#}
+{#</html>#}
+
+{% load i18n %}
+{% get_current_language as CURRENT_LANGUAGE %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+    <h1>{{ message }}</h1>
+<form action="{% url 'set_language' %}" method="post">
+    {% csrf_token %}
+
+    <select name="language" onchange="this.form.submit()">
+        <option value="uz" {% if CURRENT_LANGUAGE == 'uz' %} selected {% endif %} >Uzbek</option>
+        <option value="en" {% if CURRENT_LANGUAGE == 'en' %} selected {% endif %}>English</option>
+    </select>
+    <input type="hidden" name="next" value="{{ request.path }}">
+</form>
+</body>
+</html>
